@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>GWTI · 打工人格测试</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+SC:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #F5F0E8;
+  --black: #111111;
+  --white: #FAFAFA;
+  --orange: #FF4D1A;
+  --yellow: #FFD600;
+  --ink: #1C1C1C;
+  --mid: #888;
+  --lite: #E8E3D8;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ── COVER ── */
+#cover {
+  background: var(--black);
+  color: var(--white);
+  padding: 0;
+  align-items: stretch;
+}
+
+.cover-top {
+  flex: 1;
+  padding: 60px 40px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.cover-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+
+.cover-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(72px, 18vw, 120px);
+  line-height: 0.88;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.cover-title .t-o { color: var(--orange); }
+.cover-title .t-y { color: var(--yellow); }
+
+.cover-sub {
+  font-size: 14px;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.8;
+  margin-top: 20px;
+  max-width: 340px;
+}
+
+.cover-bottom {
+  padding: 32px 40px 50px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.cover-desc {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.9;
+  margin-bottom: 28px;
+}
+
+.cover-meta {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.meta-item {
+  text-align: center;
+}
+
+.meta-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  color: var(--orange);
+  line-height: 1;
+}
+
+.meta-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.25);
+  margin-top: 4px;
+}
+
+.btn-start {
+  width: 100%;
+  padding: 18px;
+  background: var(--orange);
+  color: white;
+  border: none;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.btn-start:active { transform: scale(0.98); opacity: 0.9; }
+
+/* ── QUIZ ── */
+#quiz {
+  background: var(--bg);
+  padding: 0;
+}
+
+.quiz-header {
+  background: var(--black);
+  padding: 20px 24px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.quiz-progress-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.quiz-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(255,255,255,0.4);
+}
+
+.quiz-count {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  color: var(--orange);
+}
+
+.progress-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--orange);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.quiz-body {
+  padding: 32px 24px 24px;
+  flex: 1;
+}
+
+.question-text {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.5;
+  margin-bottom: 32px;
+  color: var(--ink);
+  min-height: 60px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option {
+  padding: 18px 20px;
+  background: var(--white);
+  border: 1.5px solid var(--lite);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  transition: all 0.15s;
+  text-align: left;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.option:active { transform: scale(0.99); }
+
+.option.selected {
+  background: var(--black);
+  border-color: var(--black);
+  color: white;
+}
+
+.option-letter {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: rgba(0,0,0,0.25);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.option.selected .option-letter { color: rgba(255,255,255,0.3); }
+
+.quiz-footer {
+  padding: 16px 24px 40px;
+}
+
+.btn-next {
+  width: 100%;
+  padding: 16px;
+  background: var(--black);
+  color: white;
+  border: none;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 20px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  opacity: 0.3;
+  transition: opacity 0.2s, transform 0.15s;
+  border-radius: 4px;
+}
+
+.btn-next.enabled {
+  opacity: 1;
+}
+
+.btn-next.enabled:active { transform: scale(0.99); }
+
+/* ── LOADING ── */
+#loading {
+  background: var(--black);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+}
+
+.loading-penguin {
+  font-size: 80px;
+  margin-bottom: 24px;
+  display: block;
+  animation: squish 1.2s ease-in-out infinite;
+}
+
+@keyframes squish {
+  0%,100% { transform: scaleY(1) scaleX(1); }
+  40% { transform: scaleY(0.6) scaleX(1.4); }
+  60% { transform: scaleY(1.1) scaleX(0.92); }
+}
+
+.loading-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: white;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.loading-sub {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+}
+
+.loading-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  animation: dotpulse 1.2s ease-in-out infinite;
+}
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotpulse {
+  0%,100% { opacity: 0.2; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* ── RESULT ── */
+#result {
+  background: var(--bg);
+  flex-direction: column;
+}
+
+.result-header {
+  background: var(--black);
+  padding: 24px 24px 32px;
+  color: white;
+}
+
+.result-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.result-type-code {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(60px, 16vw, 100px);
+  line-height: 0.9;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.result-type-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 28px;
+  color: var(--orange);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.result-tagline {
+  font-size: 14px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.8;
+  border-left: 2px solid var(--orange);
+  padding-left: 14px;
+}
+
+.result-body {
+  padding: 28px 24px;
+  flex: 1;
+}
+
+.result-desc {
+  font-size: 15px;
+  line-height: 2;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+
+.result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+
+.rtag {
+  padding: 6px 14px;
+  background: var(--black);
+  color: white;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  border-radius: 2px;
+}
+
+.result-scores {
+  background: var(--white);
+  border: 1px solid var(--lite);
+  padding: 20px;
+  margin-bottom: 24px;
+  border-radius: 4px;
+}
+
+.scores-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--mid);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.score-label {
+  font-size: 12px;
+  color: var(--mid);
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.score-bar-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--lite);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.score-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--black);
+  transition: width 0.8s ease;
+}
+
+.score-bar.top { background: var(--orange); }
+
+.score-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--mid);
+  width: 32px;
+  text-align: right;
+}
+
+.share-section {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.share-hint {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--mid);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.btn-retry {
+  width: 100%;
+  padding: 14px;
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--lite);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  margin-top: 12px;
+  border-radius: 4px;
+}
+
+.result-card-capture {
+  background: var(--black);
+  margin: 0 24px 24px;
+  padding: 28px 24px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.rcc-bg {
+  position: absolute;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 160px;
+  color: rgba(255,255,255,0.03);
+  bottom: -20px;
+  right: -10px;
+  line-height: 1;
+  letter-spacing: -4px;
+  pointer-events: none;
+}
+
+.rcc-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 4px;
+  color: rgba(255,255,255,0.25);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.rcc-type {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px;
+  color: white;
+  line-height: 0.9;
+  margin-bottom: 4px;
+  letter-spacing: 1px;
+}
+
+.rcc-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  color: var(--orange);
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.rcc-quote {
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.8;
+  margin-bottom: 16px;
+  border-left: 2px solid var(--orange);
+  padding-left: 12px;
+}
+
+.rcc-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rcc-tag {
+  padding: 4px 10px;
+  border: 1px solid rgba(255,255,255,0.15);
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.4);
+}
+
+.rcc-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rcc-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 2px;
+}
+
+.rcc-url {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  color: rgba(255,255,255,0.15);
+  letter-spacing: 1px;
+}
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div id="cover" class="screen active">
+  <div class="cover-top">
+    <div class="cover-tag">GWTI · 打工人格测试 · 2025</div>
+    <div class="cover-title">
+      GW<span class="t-o">T</span><span class="t-y">I</span>
+    </div>
+    <div style="font-family:'Bebas Neue';font-size:20px;letter-spacing:3px;color:rgba(255,255,255,0.25);margin-top:4px;">GOING-WORK TYPE INDICATOR</div>
+    <div class="cover-sub">你不是不努力。<br>你只是还没找到你的打工人格。</div>
+  </div>
+  <div class="cover-bottom">
+    <div class="cover-desc">
+      21道题，测出你在7种打工人格里到底是哪一个。<br>
+      没有对错，只有真实。
+    </div>
+    <div class="cover-meta">
+      <div class="meta-item">
+        <div class="meta-num">7</div>
+        <div class="meta-label">种人格</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-num">21</div>
+        <div class="meta-label">道题目</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-num">3<span style="font-size:18px;">分钟</span></div>
+        <div class="meta-label">完成测试</div>
+      </div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">开始测试 →</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-progress-wrap">
+      <div class="quiz-num">GWTI · 打工人格测试</div>
+      <div class="quiz-count" id="q-count">1 / 21</div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+  </div>
+  <div class="quiz-footer">
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">下一题</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading" class="screen">
+  <span class="loading-penguin">🐧</span>
+  <div class="loading-text">正在计算你的打工人格</div>
+  <div class="loading-sub">稍等，结果可能比你想的更准</div>
+  <div class="loading-dots">
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div class="result-header">
+    <div class="result-tag">你的打工人格是</div>
+    <div class="result-type-code" id="r-code"></div>
+    <div class="result-type-name" id="r-name"></div>
+    <div class="result-tagline" id="r-tagline"></div>
+  </div>
+
+  <div class="result-body">
+    <p class="result-desc" id="r-desc"></p>
+
+    <div class="result-tags" id="r-tags"></div>
+
+    <div class="result-card-capture">
+      <div class="rcc-bg" id="rcc-bg"></div>
+      <div class="rcc-label">GWTI 打工人格证书 · 截图分享</div>
+      <div class="rcc-type" id="rcc-type"></div>
+      <div class="rcc-name" id="rcc-name"></div>
+      <div class="rcc-quote" id="rcc-quote"></div>
+      <div class="rcc-tags" id="rcc-tags"></div>
+      <div class="rcc-footer">
+        <div class="rcc-brand">GWTI</div>
+        <div class="rcc-url">打工人格测试 2025</div>
+      </div>
+    </div>
+
+    <div class="result-scores">
+      <div class="scores-title">你的人格分布</div>
+      <div id="score-bars"></div>
+    </div>
+
+    <div class="share-section">
+      <div class="share-hint">截图分享给你的同事</div>
+    </div>
+
+    <button class="btn-retry" onclick="retryQuiz()">再测一次 / 发现隐藏人格</button>
+  </div>
+</div>
+
+<script>
+const TYPES = {
+  M: {
+    code: 'MONKer',
+    name: '摸鱼法师',
+    tagline: '天选打工人。在上班和没上班之间游走，已达大乘境界。',
+    desc: '你是公司里最接近开悟的人。每天的工作是让自己看起来很忙——键盘声恰到好处，鼠标移动频率经过精心计算，会议记录本打开着，里面什么都没写。你不是不努力，你只是把努力用在了更重要的事上：活下去，不被开掉，以及在每一个可能的间隙找到属于自己的十分钟。',
+    tags: ['#天选摸鱼人', '#表面积极主义', '#键盘声是我的伪装', '#佛系上班族'],
+    shareQuote: '我不是不努力，我只是把努力用在了更重要的地方——摸鱼。'
+  },
+  B: {
+    code: 'BTCHer',
+    name: '背锅侠',
+    tagline: '你不知道为什么，但这一定是你的锅。',
+    desc: '项目失败了？你邮件没发清楚。客户不满意？你沟通不到位。宇宙大爆炸？你上周的方案有问题。你已经习惯了在复盘会上率先开口说"可能是我这里没做好"——不是因为真的是你的问题，而是因为你知道这样最快结束会议。放宽心，能背锅说明你在公司不可或缺。',
+    tags: ['#宇宙中心背锅人', '#有我在锅不愁', '#锅从天而降', '#复盘会常客'],
+    shareQuote: '不知道为什么，但大概率是我的锅。'
+  },
+  P: {
+    code: 'PPTer',
+    name: '幻灯人',
+    tagline: '你相信一切问题都可以用一个好的幻灯片解决。',
+    desc: '项目进度？做成甘特图。情感困惑？做成象限分析。要不要辞职？做成优劣势对比。你的电脑里有237个PPT文件，其中230个从未被打开第二次。你在字体选择上花了20分钟，在实际内容上花了8分钟。做完PPT那一刻，你感到一种莫名的完成感，尽管什么事情还没发生。',
+    tags: ['#PPT就是生产力', '#字体选择困难症', '#做完等于做完事', '#甘特图信仰者'],
+    shareQuote: '把它做成PPT，它就真实存在了。'
+  },
+  O: {
+    code: 'OTer',
+    name: '自愿韭菜',
+    tagline: '你每天最晚离开。不是任务多，是不加班会焦虑。',
+    desc: '你每天最晚离开，最早到达。不是因为工作多——虽然确实很多——而是因为离开了你会坐立不安，总觉得有什么事情没做完。你告诉自己这是投资未来。三年后你还在告诉自己这是投资未来。你的外卖记录是公司晚上到哪个点还有人的最准确记录。',
+    tags: ['#加班使我安心', '#外卖是我的归宿', '#公司才是我家', '#自愿内卷'],
+    shareQuote: '不是不想下班，是下班了我不知道干什么。'
+  },
+  S: {
+    code: 'SYNCer',
+    name: '对齐大师',
+    tagline: '你的日历永远是满的。任何问题都可以通过一个会议解决。',
+    desc: '你的日历是一块密密麻麻的颜色，你从来不觉得这有问题。你相信任何问题都可以通过一个会议解决，而这个会议通常会产生三个新的会议。你最喜欢说的三句话是：拉个会、对一下、同步一下。你在会议里度过了人生最美好的时光，尽管你不记得那些会议说了什么。',
+    tags: ['#会议就是工作', '#对齐使我安心', '#日历满了才踏实', '#会前会后再开会'],
+    shareQuote: '让我们先拉个会对齐一下。'
+  },
+  G: {
+    code: 'GHOSTer',
+    name: '隐形人',
+    tagline: '你做了很多，但没人知道。你的工作支撑着整个项目。',
+    desc: '你做了很多，但没人知道。你的工作支撑着整个项目，但PPT上永远没有你的名字，述职时被感谢的是别人，升职名单里也没有你。你不是不会表达，你只是觉得做好本职工作比抢C位更重要——然后你看着那个抢C位的人升职了。你沉默着记下了这一切。',
+    tags: ['#默默奉献者', '#背景板本板', '#做了等于没做', '#总被遗忘的名字'],
+    shareQuote: '我做了，但没人知道。'
+  },
+  A: {
+    code: 'ATMer',
+    name: '工资过路费',
+    tagline: '你的账户每月28号迎来短暂的高光时刻，然后迅速归零。',
+    desc: '你的账户每月28号迎来短暂的高光时刻，然后以肉眼可见的速度归零。房租、贷款、奶茶、外卖、那个你买了从未打开的健身APP、还有你说好要还的那笔……你不是在为自己工作，你是在为各种账单打工。你和ATM的区别是：ATM不会难过，而且ATM不用开会。',
+    tags: ['#工资过路型选手', '#月光是我本命', '#ATM也有感情', '#账单收割机'],
+    shareQuote: '钱来了，走了，我只是个中转站。'
+  }
+};
+
+const QUESTIONS = [
+  {
+    q: '周一早上9:01，你在干嘛？',
+    opts: [
+      { text: '已经在工作了，昨晚想好今天怎么安排了', type: 'O' },
+      { text: '打开了三个会议邀请，全部接受了', type: 'S' },
+      { text: '打开屏幕看了一眼，继续划手机', type: 'M' },
+      { text: '在想上周那件事到底算不算是我的锅', type: 'B' },
+    ]
+  },
+  {
+    q: '收到一封主题是"关于上周项目问题的跟进"的邮件，你的第一反应是？',
+    opts: [
+      { text: '完了，大概率是我的事', type: 'B' },
+      { text: '已读，等等再说，假装没看见', type: 'G' },
+      { text: '这个要不要拉个会讨论一下', type: 'S' },
+      { text: '打开了，关掉了，明天再说', type: 'M' },
+    ]
+  },
+  {
+    q: '老板让你做一个"简单的汇报"，你的理解是？',
+    opts: [
+      { text: '几张PPT，逻辑清晰，配色统一，最好加个动效', type: 'P' },
+      { text: '好，我先对齐一下各方的诉求，再来规划结构', type: 'S' },
+      { text: '简单怎么定义，我先做着，做到他满意为止', type: 'O' },
+      { text: '能不能发个邮件代替，汇报很累的', type: 'M' },
+    ]
+  },
+  {
+    q: '今天是周五下午6点，你在做什么？',
+    opts: [
+      { text: '还在公司，有个任务今天一定要做完', type: 'O' },
+      { text: '在群里发了"下周再跟进"，已经走了', type: 'G' },
+      { text: '在做下周一要用的PPT，顺便改了配色方案', type: 'P' },
+      { text: '外卖刚到，一边吃一边假装很忙', type: 'M' },
+    ]
+  },
+  {
+    q: '项目出了问题，群里一片沉默，你会？',
+    opts: [
+      { text: '假装没看到消息，等别人先开口', type: 'G' },
+      { text: '率先说"可能是我这里没做到位"，快刀斩乱麻', type: 'B' },
+      { text: '发起一个临时会议，把相关人都拉进来', type: 'S' },
+      { text: '想着这个月绩效估计悬了，默默打开求职网站', type: 'A' },
+    ]
+  },
+  {
+    q: '你的电脑桌面是什么状态？',
+    opts: [
+      { text: '整整齐齐，文件夹嵌套文件夹，命名规范统一', type: 'P' },
+      { text: '一眼望去根本看不清，但我知道东西在哪', type: 'M' },
+      { text: '若干个版本的同一个文件，最终版_改_v3_OK', type: 'O' },
+      { text: '有什么东西？工资条截图而已', type: 'A' },
+    ]
+  },
+  {
+    q: '你的午饭通常是怎么解决的？',
+    opts: [
+      { text: '外卖，在工位吃，一边吃一边处理消息', type: 'O' },
+      { text: '外卖，在工位吃，一边吃一边摸鱼', type: 'M' },
+      { text: '叫了外卖，忘了去取，取回来的时候已经凉了', type: 'B' },
+      { text: '今天还没吃，忘了，账单里有顿饭的钱就够了', type: 'A' },
+    ]
+  },
+  {
+    q: '发现同事得到了你应得的表扬，你会？',
+    opts: [
+      { text: '沉默，在心里默默记一笔，继续做自己的事', type: 'G' },
+      { text: '觉得可能是自己哪里没表达清楚导致的', type: 'B' },
+      { text: '这月绩效估计又没我什么事，默默看了眼账户', type: 'A' },
+      { text: '抓起工位旁的零食，转头继续摸鱼', type: 'M' },
+    ]
+  },
+  {
+    q: '一个开了一小时的会刚结束，你的感受是？',
+    opts: [
+      { text: '梳理了一下，下周至少还要再开三个会来落实今天的事', type: 'S' },
+      { text: '又浪费了一小时，什么也没有真正决定', type: 'M' },
+      { text: '终于可以去做那些在会议里被完全忽略的事了', type: 'G' },
+      { text: '会议纪要由我来整理吧，我来做成文档', type: 'P' },
+    ]
+  },
+  {
+    q: '下班后你最常做的事是？',
+    opts: [
+      { text: '处理白天没时间处理的工作，顺便回几封邮件', type: 'O' },
+      { text: '想着要运动，但看了眼账单，决定先睡觉', type: 'A' },
+      { text: '刷手机，让今天发生的一切尽快从记忆里蒸发', type: 'M' },
+      { text: '突然想起一封忘记发的邮件，爬起来发完再睡', type: 'B' },
+    ]
+  },
+  {
+    q: '发工资那天，你的第一个动作是？',
+    opts: [
+      { text: '开心持续了0.5秒，然后看到房租已经扣走了', type: 'A' },
+      { text: '工资？什么时候发的？哦对我有工资这件事', type: 'M' },
+      { text: '算了一下，好像比上个月少，一定是哪里被扣了', type: 'B' },
+      { text: '先转出一部分存起来，这个月要控制开销', type: 'O' },
+    ]
+  },
+  {
+    q: '有人在群里问"这个谁来负责"，你会？',
+    opts: [
+      { text: '手机断网了，刷新一下，过会再看', type: 'M' },
+      { text: '不知道为什么，手已经开始打字了', type: 'B' },
+      { text: '这个涉及多个部门，要不要拉个会来明确分工', type: 'S' },
+      { text: '应该不是我负责的范围，继续做手头的事', type: 'G' },
+    ]
+  },
+  {
+    q: '如果用一个词描述你的工作状态，你会选？',
+    opts: [
+      { text: '忙，一直很忙，忙个没完', type: 'O' },
+      { text: '还行，凑合着，活着', type: 'M' },
+      { text: '复杂，很难解释，说了你也不懂', type: 'P' },
+      { text: '难说，总之不顺，细节不提', type: 'B' },
+    ]
+  },
+  {
+    q: '朋友问你"工作开心吗"，你会怎么回答？',
+    opts: [
+      { text: '开心的，我就是喜欢上班（后半句没说出口：说谎）', type: 'O' },
+      { text: '还行，能养活自己就够了', type: 'A' },
+      { text: '不谈这个，换个话题', type: 'B' },
+      { text: '比不上班稍微开心一点点', type: 'M' },
+    ]
+  },
+  {
+    q: '你最害怕的工作场景是？',
+    opts: [
+      { text: '老板说：这件事就你来负责好吗？', type: 'B' },
+      { text: '早上打开日历，发现一整天全是会议', type: 'M' },
+      { text: '发完工资第二天，发现存款和上个月一样', type: 'A' },
+      { text: '做了很多事，但复盘时没有人记得是我做的', type: 'G' },
+    ]
+  },
+  {
+    q: '你的工作群消息通常是什么状态？',
+    opts: [
+      { text: '几百条未读，我大致知道没我什么事', type: 'M' },
+      { text: '每条都看，每条都回，回完继续刷新', type: 'O' },
+      { text: '都看了，没回，但我随时做好了背锅的准备', type: 'B' },
+      { text: '已读全部，主动跟进了三条，同步了两个人', type: 'S' },
+    ]
+  },
+  {
+    q: '你电脑里的文件是怎么命名的？',
+    opts: [
+      { text: '提案_最终版_final_改_v3_OK_真的最终', type: 'P' },
+      { text: '随便，叫什么不重要，能找到就行', type: 'M' },
+      { text: '日期+版本号，精确到具体时间，有记录', type: 'O' },
+      { text: '我的东西？大多数在别人的共享文档里', type: 'G' },
+    ]
+  },
+  {
+    q: '你职场里最高光的时刻是什么？',
+    opts: [
+      { text: '做了一个大家都觉得好看的PPT，被截图保存了', type: 'P' },
+      { text: '因为我在，一个会议提前结束了（因为大家都没话说了）', type: 'M' },
+      { text: '帮同事背了个锅，他之后对我很感激', type: 'B' },
+      { text: '有人在会上说"这个是XX做的"，那个XX是我', type: 'G' },
+    ]
+  },
+  {
+    q: '你认为工作的意义是？',
+    opts: [
+      { text: '活着需要钱，有钱才能活着，就这样', type: 'A' },
+      { text: '实现自我价值（我还在努力相信这句话）', type: 'O' },
+      { text: '还没想好，不着急，活一天算一天', type: 'M' },
+      { text: '帮助组织完成目标（也就是被使用）', type: 'B' },
+    ]
+  },
+  {
+    q: '今天和同事聊天，对方说"感觉你做了很多事啊"，你怎么回？',
+    opts: [
+      { text: '对，我做了很多，下次可以体现在我的绩效上吗', type: 'O' },
+      { text: '没有没有，你们才辛苦，我就是打打杂', type: 'G' },
+      { text: '做了也没用，反正功劳不是我的', type: 'A' },
+      { text: '哈哈哈，我也不确定我做的有没有用', type: 'M' },
+    ]
+  },
+  {
+    q: '最后一题。这个月你存到钱了吗？',
+    opts: [
+      { text: '存了一点，虽然比计划少很多', type: 'O' },
+      { text: '没有，但我有完整的外卖记录可以作为证明', type: 'M' },
+      { text: '工资来了又走了，我只是一个中转站', type: 'A' },
+      { text: '什么是存钱，这个词我不太理解', type: 'G' },
+    ]
+  }
+];
+
+let current = 0;
+let scores = { M:0, B:0, P:0, O:0, S:0, G:0, A:0 };
+let selected = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startQuiz() {
+  current = 0;
+  scores = { M:0, B:0, P:0, O:0, S:0, G:0, A:0 };
+  selected = null;
+  loadQuestion();
+  showScreen('quiz');
+}
+
+function loadQuestion() {
+  selected = null;
+  const q = QUESTIONS[current];
+  document.getElementById('q-text').textContent = `Q${current+1}. ${q.q}`;
+  document.getElementById('q-count').textContent = `${current+1} / ${QUESTIONS.length}`;
+  document.getElementById('progress-fill').style.width = `${(current/QUESTIONS.length)*100}%`;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const container = document.getElementById('q-options');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span>${opt.text}`;
+    btn.onclick = () => selectOption(i, btn, opt.type);
+    container.appendChild(btn);
+  });
+
+  const nextBtn = document.getElementById('btn-next');
+  nextBtn.classList.remove('enabled');
+  nextBtn.textContent = current === QUESTIONS.length - 1 ? '查看结果 →' : '下一题 →';
+}
+
+function selectOption(i, btn, type) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  selected = type;
+  document.getElementById('btn-next').classList.add('enabled');
+}
+
+function nextQuestion() {
+  if (!selected) return;
+  scores[selected] += 1;
+  current++;
+  if (current >= QUESTIONS.length) {
+    showLoading();
+  } else {
+    loadQuestion();
+  }
+}
+
+function showLoading() {
+  showScreen('loading');
+  setTimeout(showResult, 2200);
+}
+
+function showResult() {
+  const top = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+  const t = TYPES[top];
+  const total = Object.values(scores).reduce((a,b) => a+b, 0);
+
+  document.getElementById('r-code').textContent = t.code;
+  document.getElementById('r-name').textContent = t.name;
+  document.getElementById('r-tagline').textContent = t.tagline;
+  document.getElementById('r-desc').textContent = t.desc;
+
+  const tagsEl = document.getElementById('r-tags');
+  tagsEl.innerHTML = t.tags.map(tag => `<div class="rtag">${tag}</div>`).join('');
+
+  document.getElementById('rcc-bg').textContent = t.code;
+  document.getElementById('rcc-type').textContent = t.code;
+  document.getElementById('rcc-name').textContent = t.name;
+  document.getElementById('rcc-quote').textContent = t.shareQuote;
+  document.getElementById('rcc-tags').innerHTML = t.tags.map(tag => `<div class="rcc-tag">${tag}</div>`).join('');
+
+  const typeNames = { M:'摸鱼法师', B:'背锅侠', P:'幻灯人', O:'自愿韭菜', S:'对齐大师', G:'隐形人', A:'工资过路费' };
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]);
+  const maxScore = sorted[0][1] || 1;
+
+  document.getElementById('score-bars').innerHTML = sorted.map(([type, score]) => {
+    const pct = Math.round((score/total)*100);
+    const isTop = type === top;
+    return `<div class="score-row">
+      <div class="score-label">${typeNames[type]}</div>
+      <div class="score-bar-wrap"><div class="score-bar${isTop?' top':''}" style="width:${Math.round((score/maxScore)*100)}%"></div></div>
+      <div class="score-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  showScreen('result');
+}
+
+function retryQuiz() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
